@@ -11,7 +11,7 @@
     roleCounts = {},
     selectedId = null,
     filters = $bindable(),
-    sortBy = $bindable("year"),
+    sortBy = $bindable("views"),
     groupBy = $bindable("none"),
     onplay,
     onrandom

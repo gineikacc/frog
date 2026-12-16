@@ -12,7 +12,7 @@
   const initialSong = allSongs.find(song => song.videoId === hash || song.id === hash);
 
   let filters = $state({...emptyFilters, roles: []});
-  let sortBy = $state("year");
+  let sortBy = $state("views");
   let groupBy = $state("none");
   let selected = $state(initialSong ?? null);
   let songList = $state(null);
