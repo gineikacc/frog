@@ -5,6 +5,31 @@
 
   let text = $state("");
   let status = $state("idle"); // idle | loading | ready | error
+  let copied = $state(false);
+  let copyTimer;
+
+  async function copyLyrics() {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy");
+      } finally {
+        area.remove();
+      }
+    }
+    copied = true;
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => (copied = false), 1800);
+  }
 
   const searchHref = $derived(
     song
@@ -19,13 +44,15 @@
 
   $effect(() => {
     const current = song;
+    copied = false;
     if (!current) {
       text = "";
       status = "idle";
       return;
     }
 
-    const cached = readLyricsCache(current.videoId);
+    const cacheKey = current.videoId || current.id;
+    const cached = readLyricsCache(cacheKey);
     if (cached) {
       text = cached;
       status = "ready";
@@ -42,7 +69,7 @@
         if (ctrl.signal.aborted) return;
         text = result;
         status = "ready";
-        writeLyricsCache(current.videoId, result);
+        writeLyricsCache(cacheKey, result);
       } catch {
         if (!ctrl.signal.aborted) {
           text = "";
@@ -62,6 +89,15 @@
     <span class="lyrics-status">
       {status === "loading" ? "chargement…" : status === "error" ? "indisponible" : ""}
     </span>
+    <button
+      class="lyrics-copy"
+      type="button"
+      onclick={copyLyrics}
+      disabled={status !== "ready" || !text}
+      title="Copier les paroles"
+    >
+      {copied ? "Copié ✓" : "Copier"}
+    </button>
   </div>
 
   <div class="lyrics-body" aria-live="polite">
