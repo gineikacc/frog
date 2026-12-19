@@ -140,6 +140,10 @@ cached in `localStorage` per video id (or song id when no video is indexed).
 Text is sanitized to French typographic apostrophes (`’`), translated lines are
 filtered out, and flat sources are grouped into stanzas.
 
+If an upload is a cover, parody or viral clip whose YouTube credits differ from
+the original song, add a `lyricsQuery: {artist, title}` to the catalog entry so
+the lyrics lookup targets the original release.
+
 ## Keyboard shortcuts
 
 - `/` — focus search

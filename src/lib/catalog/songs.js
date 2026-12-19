@@ -15,6 +15,8 @@
 //   themes   one or more theme ids
 //   level    A2 / B1 / B2 / C1 (learning difficulty, not song quality)
 //   region   fr / be / qc / af / car / ch
+//   lyricsQuery  optional {artist, title} override for lyric lookup when the
+//                video is a cover/viral clip and the credits differ
 //   note     short English note: why this song earns its place
 //
 // The list is loaded and sorted by year, then `n` is generated at load time.
@@ -307,5 +309,6 @@ export const songs = [
   {id: "je-ne-t-aime-plus", title: "Je ne t'aime plus", artist: "Manu Chao", year: 1998, roles: ["sommet", "moderne"], era: "1990s", genres: ["monde", "fusion", "chanson"], themes: ["rupture", "amour", "voyage"], level: "A2", region: "fr", note: "A deceptively simple breakup song from Clandestino; excellent for negation, pronouns and the contrast between tenderness and repetition."},
   {id: "canopee", title: "Canopée", artist: "Polo & Pan", year: 2016, roles: ["moderne", "poesie", "fete"], era: "2010s", genres: ["electro", "pop"], themes: ["nature", "voyage", "reve"], level: "B1", region: "fr", note: "A tropical, gently psychedelic electro-pop song with French lyrics about an imaginary forest; vivid nature vocabulary."},
   {id: "princesse-boukan", title: "PRINCESSE BOUKAN", artist: "Princesse Toucan", year: 2026, roles: ["moderne", "sommet"], era: "2020s", genres: ["pop", "electro"], themes: ["identite", "fete", "langage"], level: "C1", region: "fr", note: "A very recent, stylised French pop track with playful imagery and contemporary diction; useful for hearing current French pop."},
-  {id: "sadeness", title: "Sadeness (Part I)", artist: "Enigma", year: 1990, roles: ["sommet", "icone", "moderne"], era: "1990s", genres: ["electro", "monde"], themes: ["religion", "corps", "langage"], level: "B2", region: "fr", note: "Gregorian chant meets dance music, with French spoken verses addressing Sade; useful for rhetorical questions, religion and desire."}
+  {id: "sadeness", title: "Sadeness (Part I)", artist: "Enigma", year: 1990, roles: ["sommet", "icone", "moderne"], era: "1990s", genres: ["electro", "monde"], themes: ["religion", "corps", "langage"], level: "B2", region: "fr", note: "Gregorian chant meets dance music, with French spoken verses addressing Sade; useful for rhetorical questions, religion and desire."},
+  {id: "un-mec-qui-chante-le-generique-de-pokemon", title: "Un mec qui chante le générique de Pokémon", artist: "mwxs25", year: 2010, roles: ["humour", "culture", "tube"], era: "2010s", genres: ["ost", "variete"], themes: ["enfance", "nostalgie", "humour", "culture"], level: "A2", region: "fr", lyricsQuery: {artist: "Le Club des Juniors", title: "Pokémon - Attrapez-les tous !"}, note: "An early-YouTube viral clip of a guy belting the French Pokémon theme song with total commitment; easy, repetitive lyrics and a time capsule of 2010s French internet nostalgia."}
 ];
