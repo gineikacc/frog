@@ -15,7 +15,27 @@
   let sortBy = $state("views");
   let groupBy = $state("none");
   let selected = $state(initialSong ?? null);
+  let swapped = $state(readSwapColumns());
   let songList = $state(null);
+  let mainCol = $state(null);
+  let playerCol = $state(null);
+  let lyricsCol = $state(null);
+
+  function readSwapColumns() {
+    try {
+      // Lyrics next to the song list is the default; only an explicit "0" opts out.
+      return localStorage.getItem("chansons.swapColumns") !== "0";
+    } catch {
+      return true;
+    }
+  }
+
+  function toggleColumns() {
+    swapped = !swapped;
+    try {
+      localStorage.setItem("chansons.swapColumns", swapped ? "1" : "0");
+    } catch {}
+  }
 
   const filtered = $derived(sortSongs(filterSongs(allSongs, filters), sortBy));
   const groups = $derived(groupSongs(filtered, groupBy));
@@ -23,19 +43,38 @@
     roles.map(role => [role.id, allSongs.filter(song => song.roles.includes(role.id)).length])
   ));
 
-  async function play(song) {
+  function revealInList(id) {
+    const scroller = document.querySelector(".song-scroll");
+    if (!scroller || scroller.scrollHeight <= scroller.clientHeight) return;
+    const row = scroller.querySelector(`.row[data-song-id="${CSS.escape(id)}"]`);
+    if (!row) return;
+    const scrollerRect = scroller.getBoundingClientRect();
+    const rowRect = row.getBoundingClientRect();
+    const groupHead = scroller.querySelector(".group-head");
+    const topInset = groupHead ? groupHead.getBoundingClientRect().height : 0;
+    if (rowRect.top < scrollerRect.top + topInset) {
+      scroller.scrollTop -= scrollerRect.top + topInset - rowRect.top;
+    } else if (rowRect.bottom > scrollerRect.bottom) {
+      scroller.scrollTop += rowRect.bottom - scrollerRect.bottom;
+    }
+  }
+
+  async function play(song, { reveal = false } = {}) {
+    const changed = selected?.id !== song.id;
     selected = song;
     history.replaceState(null, "", "#" + (song.videoId || song.id));
 
-    await tick();
-    document
-      .querySelector(`.row[data-song-id="${song.id}"]`)
-      ?.scrollIntoView({block: "nearest", behavior: "smooth"});
+    // Only the details/lyrics pane scrolls; reset it so the new song starts at the top.
+    // Never scroll the list or page on a direct click, so rows stay under the cursor.
+    if (changed) {
+      for (const pane of [mainCol, playerCol, lyricsCol]) {
+        if (pane) pane.scrollTop = 0;
+      }
+    }
 
-    if (window.matchMedia("(max-width:900px)").matches) {
-      document
-        .querySelector(".player-col")
-        ?.scrollIntoView({behavior: "smooth", block: "start"});
+    if (reveal) {
+      await tick();
+      revealInList(song.id);
     }
   }
 
@@ -45,12 +84,12 @@
     const nextIndex = index === -1
       ? (direction > 0 ? 0 : filtered.length - 1)
       : (index + direction + filtered.length) % filtered.length;
-    play(filtered[nextIndex]);
+    play(filtered[nextIndex], { reveal: true });
   }
 
   function shuffle() {
     const song = randomSong(filtered);
-    if (song) play(song);
+    if (song) play(song, { reveal: true });
   }
 
   function filterBy(facet, id) {
@@ -88,14 +127,6 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <div class="wrap">
-  <header class="top">
-    <h1>Chansons <span>françaises</span></h1>
-    <p class="sub">
-      <b>{stats.count}</b> chansons · <b>{stats.roles}</b> collections ·
-      <b>{stats.eras}</b> époques
-    </p>
-  </header>
-
   {#if isFile}
     <div class="file-warning">
       <strong>Lecteur vidéo bloqué en mode fichier.</strong>
@@ -107,24 +138,47 @@
     </div>
   {/if}
 
-  <div class="layout">
-    <SongList
-      bind:this={songList}
-      songs={filtered}
-      groups={groups}
-      total={allSongs.length}
-      {roleCounts}
-      selectedId={selected?.id ?? null}
-      bind:filters
-      bind:sortBy
-      bind:groupBy
-      onplay={play}
-      onrandom={shuffle}
-    />
+  <div class="layout" class:swapped>
+    <aside class="sidebar">
+      <header class="top">
+        <h1>Chansons <span>françaises</span></h1>
+        <p class="sub">
+          <b>{stats.count}</b> chansons · <b>{stats.roles}</b> collections ·
+          <b>{stats.eras}</b> époques
+        </p>
+        <button
+          class="swap-cols"
+          type="button"
+          title="Échanger les colonnes paroles et lecteur"
+          onclick={toggleColumns}
+        >
+          <span aria-hidden="true">⇄</span>
+          {swapped ? "Lecteur à gauche" : "Paroles à gauche"}
+        </button>
+      </header>
 
-    <div class="player-col">
-      <Player song={selected} onprev={() => step(-1)} onnext={() => step(1)} onfilter={filterBy} />
-      <Lyrics song={selected} />
+      <SongList
+        bind:this={songList}
+        songs={filtered}
+        groups={groups}
+        total={allSongs.length}
+        {roleCounts}
+        selectedId={selected?.id ?? null}
+        bind:filters
+        bind:sortBy
+        bind:groupBy
+        onplay={play}
+        onrandom={shuffle}
+      />
+    </aside>
+
+    <div class="main-col" bind:this={mainCol}>
+      <div class="player-col" bind:this={playerCol}>
+        <Player song={selected} onprev={() => step(-1)} onnext={() => step(1)} onfilter={filterBy} />
+      </div>
+      <div class="lyrics-col" bind:this={lyricsCol}>
+        <Lyrics song={selected} />
+      </div>
     </div>
   </div>
 </div>
